@@ -52,18 +52,18 @@ final class HelperService: NSObject, BrizzaHelperProtocol {
         let batch = quarantine ? Quarantine.newBatch() : nil
 
         for path in paths {
-            guard case .allowed = PrivilegedPathPolicy.validate(path) else {
+            // Valida e remove pelo mesmo caminho real, sem seguir atalhos.
+            guard case .allowed(let item) = PrivilegedPathPolicy.authorize(path) else {
                 logMessage("Remoção recusada pela política: \(path)")
                 failed.append(path)
                 continue
             }
-            let url = URL(fileURLWithPath: path)
             do {
                 if let batch {
-                    let destination = try Quarantine.move(url, into: batch)
+                    let destination = try Quarantine.move(item, into: batch)
                     moved[path] = destination.path
                 } else {
-                    try FileManager.default.removeItem(at: url)
+                    try SafeItemRemover.remove(item)
                     moved[path] = ""
                 }
             } catch {
@@ -80,14 +80,14 @@ final class HelperService: NSObject, BrizzaHelperProtocol {
         for (original, quarantined) in moves {
             guard
                 Quarantine.contains(quarantined),
-                case .allowed = PrivilegedPathPolicy.validate(original),
-                !FileManager.default.fileExists(atPath: original)
+                case .allowed(let item) = PrivilegedPathPolicy.authorize(original),
+                !FileManager.default.fileExists(atPath: item.path)
             else {
                 failed.append(original)
                 continue
             }
             do {
-                let destination = URL(fileURLWithPath: original)
+                let destination = URL(fileURLWithPath: item.path)
                 try FileManager.default.createDirectory(
                     at: destination.deletingLastPathComponent(),
                     withIntermediateDirectories: true
@@ -166,16 +166,17 @@ enum Quarantine {
         return AppIdentity.quarantineDirectory.appendingPathComponent(String(name), isDirectory: true)
     }
 
-    static func move(_ url: URL, into batch: URL) throws -> URL {
+    /// Move o item já autorizado para o lote, pela pasta pai aberta e sem seguir atalhos.
+    static func move(_ item: PrivilegedPathPolicy.ResolvedItem, into batch: URL) throws -> URL {
         let manager = FileManager.default
         try manager.createDirectory(at: batch, withIntermediateDirectories: true)
-        var destination = batch.appendingPathComponent(url.lastPathComponent)
+        var destination = batch.appendingPathComponent(item.name)
         var counter = 2
         while manager.fileExists(atPath: destination.path) {
-            destination = batch.appendingPathComponent("\(counter)-\(url.lastPathComponent)")
+            destination = batch.appendingPathComponent("\(counter)-\(item.name)")
             counter += 1
         }
-        try manager.moveItem(at: url, to: destination)
+        try SafeItemRemover.move(item, intoDirectory: batch.path, as: destination.lastPathComponent)
         return destination
     }
 
