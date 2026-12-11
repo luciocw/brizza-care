@@ -31,6 +31,8 @@ final class BatteryModel: ObservableObject {
     @Published private(set) var calibrationRemindersEnabled: Bool
     @Published private(set) var isWorking = false
     @Published var errorMessage: String?
+    /// Resultado da última instalação do serviço, para mostrar em Ajustes.
+    @Published private(set) var serviceMessage: String?
 
     private let store = SharedStore()
     private let notifier = Notifier()
@@ -220,6 +222,7 @@ final class BatteryModel: ObservableObject {
         runServiceAction {
             try ServiceInstaller.install()
             self.installedAt = Date()
+            self.serviceMessage = "Serviço instalado e atualizado."
             // Se o instalador trouxe configurações de uma versão antiga, elas valem.
             // Senão, primeira gravação, já com a pasta criada pelo instalador.
             if let migrated = try? self.store.loadSettings() {
@@ -261,6 +264,7 @@ final class BatteryModel: ObservableObject {
     private func runServiceAction(_ action: @escaping @MainActor () throws -> Void) {
         isWorking = true
         errorMessage = nil
+        serviceMessage = nil
         // Deixa a interface atualizar antes de abrir a janela de senha.
         Task { @MainActor in
             defer {

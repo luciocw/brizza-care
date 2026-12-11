@@ -37,6 +37,10 @@ enum ServiceInstaller {
             arguments: [daemon.path, plist.path],
             prompt: "O Brizza Care precisa da sua senha uma única vez para ativar a proteção da bateria e as limpezas do sistema."
         )
+        // Confere que o serviço instalado é mesmo o que veio dentro deste app.
+        guard FileManager.default.contentsEqual(atPath: SharedPaths.daemonExecutable.path, andPath: daemon.path) else {
+            throw ServiceInstallerError.failed("o serviço instalado continua sendo o antigo")
+        }
     }
 
     static func uninstall() throws {
@@ -74,7 +78,7 @@ enum ServiceInstaller {
         // -128 = usuário clicou em Cancelar.
         if code == -128 { throw ServiceInstallerError.cancelledByUser }
         let message = errorInfo[NSAppleScript.errorMessage] as? String ?? "erro desconhecido"
-        throw ServiceInstallerError.failed(message)
+        throw ServiceInstallerError.failed(code.map { "\(message) (código \($0))" } ?? message)
     }
 
     private static func shellQuoted(_ value: String) -> String {

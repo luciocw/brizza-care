@@ -23,6 +23,11 @@ private struct SettingsContent: View {
     @Binding var confirmingRemoval: Bool
     @State private var showsInDock = AppPresence.showsInDock
 
+    private var serviceButtonTitle: String {
+        if battery.isWorking { return "Instalando…" }
+        return HelperClient.isInstalled ? "Reinstalar" : "Ativar"
+    }
+
     var body: some View {
         Form {
             Section("Geral") {
@@ -61,8 +66,19 @@ private struct SettingsContent: View {
                 HStack {
                     Text(HelperClient.isInstalled ? "Serviço do Brizza Care ativo" : "Serviço do Brizza Care não ativado")
                     Spacer()
-                    Button(HelperClient.isInstalled ? "Reinstalar" : "Ativar") { battery.installService() }
+                    Button(serviceButtonTitle) { battery.installService() }
                         .disabled(battery.isWorking)
+                }
+                // Sem isto, um erro ao reinstalar não aparecia em lugar nenhum.
+                if let message = battery.errorMessage {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let message = battery.serviceMessage {
+                    Text(message)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 if HelperClient.isInstalled {
                     Button("Remover o serviço do Brizza Care…", role: .destructive) { confirmingRemoval = true }
