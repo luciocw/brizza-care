@@ -1,4 +1,5 @@
 import AppKit
+import BrizzaCore
 import ChargeCapCore
 import Foundation
 import ServiceManagement
@@ -34,6 +35,10 @@ final class BatteryModel: ObservableObject {
     /// Resultado da última instalação do serviço, para mostrar em Ajustes.
     @Published private(set) var serviceMessage: String?
 
+    /// Capacidade e ciclos, um registro por dia.
+    @Published private(set) var healthHistory: HealthHistory
+
+    private let healthStore = HealthHistoryStore(fileURL: UserPaths().batteryHealthFile)
     private let store = SharedStore()
     private let notifier = Notifier()
     private let defaults = UserDefaults.standard
@@ -43,6 +48,7 @@ final class BatteryModel: ObservableObject {
 
     init() {
         settings = (try? SharedStore().loadSettings()) ?? .default
+        healthHistory = HealthHistoryStore(fileURL: UserPaths().batteryHealthFile).load()
         launchesAtLogin = SMAppService.mainApp.status == .enabled
         calibrationRemindersEnabled = UserDefaults.standard.object(forKey: DefaultsKey.calibrationReminders) as? Bool ?? false
         alertMemory = Self.loadAlertMemory(from: UserDefaults.standard)
@@ -98,6 +104,17 @@ final class BatteryModel: ObservableObject {
         status = try? store.loadStatus()
         serviceState = computeServiceState(now: now)
         evaluateAlerts(now: now)
+        recordHealth(now: now)
+    }
+
+    /// Só com leitura nova: um status velho repetiria o valor do último dia de uso.
+    private func recordHealth(now: Date) {
+        guard pollTask != nil, serviceState == .running, let battery else { return }
+        var next = healthHistory
+        guard next.record(battery, at: now) else { return }
+        healthHistory = next
+        // Se não gravar agora, fica em memória e vai junto no próximo dia.
+        try? healthStore.save(next)
     }
 
     private func computeServiceState(now: Date) -> ServiceState {

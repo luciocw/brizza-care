@@ -44,6 +44,7 @@ public struct UserPaths: Sendable {
         library.appendingPathComponent("Application Support/BrizzaCare", isDirectory: true)
     }
     public var historyFile: URL { appSupport.appendingPathComponent("historico.json") }
+    public var batteryHealthFile: URL { appSupport.appendingPathComponent("saude-bateria.json") }
     /// Pasta do usuário da versão que se chamava MacCare (histórico e itens desativados).
     public var legacyAppSupport: URL {
         library.appendingPathComponent(AppIdentity.Legacy.macCareUserFolder, isDirectory: true)

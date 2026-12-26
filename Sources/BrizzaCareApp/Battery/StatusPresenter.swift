@@ -126,6 +126,26 @@ enum StatusPresenter {
         return "Última calibração: " + date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
     }
 
+    static func healthHistoryText(_ history: HealthHistory) -> String {
+        guard let first = history.records.first, let last = history.records.last, history.records.count > 1 else {
+            return "O app anota a capacidade uma vez por dia. O gráfico aparece a partir do segundo dia."
+        }
+        var text = "De \(first.healthPercent)% para \(last.healthPercent)% desde \(dayText(first.date))"
+        if let cycles = history.cyclesSinceStart {
+            text += cycles == 1 ? ", com 1 ciclo" : ", com \(format(cycles)) ciclos"
+        }
+        return text + ". Oscilar 1% ou 2% é normal."
+    }
+
+    static func healthRecordText(_ record: HealthRecord) -> String {
+        let cycles = record.cycleCount.map { " · \(format($0)) ciclos" } ?? ""
+        return "\(dayText(record.date)): \(record.healthPercent)%\(cycles)"
+    }
+
+    private static func dayText(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+    }
+
     static func calibrationResultText(_ calibration: CalibrationProgress?) -> String? {
         guard let before = calibration?.healthBefore, let after = calibration?.healthAfter else { return nil }
         if before == after { return "Capacidade medida: \(after)%, igual a antes" }
