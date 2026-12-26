@@ -241,6 +241,53 @@ final class ChargePolicyTests: XCTestCase {
         XCTAssertEqual(finished.mode, .holdingAtLimit)
     }
 
+    func testUnpluggingWhileHoldingRestartsTheHour() {
+        let request = calibrationRequest()
+        let holding = CalibrationProgress(requestID: request.id, phase: .holding, holdStartedAt: now)
+
+        // Fora da tomada, a hora não conta, mesmo ainda em 100% e com o tempo vencido.
+        let unpluggedAt = now.addingTimeInterval(CalibrationRules.holdDuration + 1)
+        let unplugged = decide(
+            settings(calibration: request),
+            battery(100, pluggedIn: false),
+            previous: 100,
+            calibration: holding,
+            at: unpluggedAt
+        )
+        XCTAssertEqual(unplugged.calibration?.phase, .charging)
+        XCTAssertNil(unplugged.calibration?.holdStartedAt)
+        XCTAssertEqual(unplugged.mode, .calibrationNeedsPower)
+
+        // Voltou o cabo em 100%: a hora recomeça do zero.
+        let pluggedAt = unpluggedAt.addingTimeInterval(600)
+        let plugged = decide(
+            settings(calibration: request),
+            battery(100, full: true),
+            previous: 100,
+            calibration: unplugged.calibration,
+            at: pluggedAt
+        )
+        XCTAssertEqual(plugged.calibration?.phase, .holding)
+        XCTAssertEqual(plugged.calibration?.holdStartedAt, pluggedAt)
+    }
+
+    func testCancelledCalibrationIsForgotten() {
+        for phase in [CalibrationPhase.draining, .charging, .holding] {
+            let progress = CalibrationProgress(requestID: UUID(), phase: phase)
+            XCTAssertNil(decide(settings(), battery(60), previous: 80, calibration: progress).calibration)
+            XCTAssertNil(decide(settings(enabled: false), battery(60), calibration: progress).calibration)
+        }
+        let done = CalibrationProgress(requestID: UUID(), phase: .finished, finishedAt: now)
+        XCTAssertEqual(decide(settings(), battery(60), previous: 80, calibration: done).calibration, done)
+    }
+
+    func testPausingProtectionKeepsCalibrationProgress() {
+        let request = calibrationRequest()
+        let progress = CalibrationProgress(requestID: request.id, phase: .charging)
+        let decision = decide(settings(enabled: false, calibration: request), battery(60), calibration: progress)
+        XCTAssertEqual(decision.calibration, progress)
+    }
+
     func testFinishedCalibrationIsNotRestarted() {
         let request = calibrationRequest()
         let done = CalibrationProgress(requestID: request.id, phase: .finished, finishedAt: now)

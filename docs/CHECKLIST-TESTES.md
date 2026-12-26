@@ -14,6 +14,8 @@ Marque cada item com ✅ (funcionou), ❌ (não funcionou) ou — (não se aplic
 | **Bateria** | | |
 | Limite de 80% segura a carga | | — |
 | "Carregar até 100%" enche e volta ao limite | | — |
+| Calibração: tirar o cabo na última etapa pede a tomada de novo e a hora recomeça | | — |
+| Calibração: começar outra e cancelar mantém a data da última | | — |
 | O módulo Bateria não aparece no Mac sem bateria | — | |
 | **Monitor** | | |
 | CPU e memória parecidas com o Monitor de Atividade | | |
