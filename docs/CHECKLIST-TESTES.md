@@ -14,6 +14,7 @@ Marque cada item com ✅ (funcionou), ❌ (não funcionou) ou — (não se aplic
 | **Bateria** | | |
 | Limite de 80% segura a carga | | — |
 | "Carregar até 100%" enche e volta ao limite | | — |
+| Capacidade ao longo do tempo: o gráfico aparece no segundo dia e continua lá ao reabrir o app | | — |
 | Calibração: o cartão mostra etapas, tempo que falta e, no fim, a capacidade antes e depois | | — |
 | Calibração: tirar o cabo na última etapa pede a tomada de novo e a hora recomeça | | — |
 | Calibração: começar outra e cancelar mantém a data da última | | — |

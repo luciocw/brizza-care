@@ -115,6 +115,7 @@ Depois disso:
 - **100%**: carga completa, sem proteção.
 - **Carregar até 100% uma vez**: carrega até o fim e depois volta ao limite. O pedido vale por 24 horas.
 - **Modo repouso** fica em **Mais opções**.
+- **Capacidade ao longo do tempo**: o app anota capacidade e ciclos uma vez por dia, com ele aberto, e mostra num gráfico. Os dados ficam só no seu Mac.
 - **Calibrar bateria** tem um cartão próprio, com as etapas, o tempo estimado e a capacidade medida antes e depois. Acerta o percentual mostrado, não recupera a bateria; faça só quando ele parecer errado. O lembrete a cada 3 meses é opcional e vem desligado. Na última etapa, a bateria fica 1 hora seguida em 100% na tomada; se o cabo sair, a hora recomeça.
 
 Recomendado: desligue o **Carregamento otimizado** do macOS (Ajustes do Sistema › Bateria › Saúde da Bateria), que pode atrapalhar o limite. A tela Bateria tem um atalho.
@@ -179,7 +180,7 @@ docs/               checklist de testes manuais e identidade visual (brand/)
 | `/Library/PrivilegedHelperTools/brizza-helper` | Serviço |
 | `/Library/LaunchDaemons/com.luciocw.brizzacare.helper.plist` | Inicia o serviço com o Mac |
 | `/Library/Application Support/BrizzaCare/` | Configurações e status da bateria, quarentena e itens desativados |
-| `~/Library/Application Support/BrizzaCare/` | Histórico e itens de inicialização do usuário desativados |
+| `~/Library/Application Support/BrizzaCare/` | Histórico, saúde da bateria e itens de inicialização do usuário desativados |
 | `/var/log/brizza-helper.log` | Log do serviço |
 
 ### Desenvolvimento

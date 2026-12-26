@@ -45,6 +45,7 @@ struct BatteryPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.surfaceBorder))
+            if model.serviceState != .notInstalled { HealthHistorySection() }
             if showsCalibration, model.activeCalibration == nil { CalibrationSection() }
         }
     }
