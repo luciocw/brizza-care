@@ -61,6 +61,7 @@ private struct MonitorContent: View {
                 .font(.system(size: 18, weight: .bold))
                 .monospacedDigit()
             }
+            AppUsageSection()
             DetailsDisclosure {
                 VStack(alignment: .leading, spacing: 6) {
                     detail("Memória de apps", Formatting.bytes(Int64(snapshot.memory.app)))
@@ -89,7 +90,7 @@ private struct MonitorContent: View {
         switch usage {
         case ..<0.5: return "Tranquilo."
         case ..<0.85: return "Trabalhando bastante."
-        default: return "No limite. Veja no Monitor de Atividade qual app está pesando."
+        default: return "No limite. Veja abaixo qual app está pesando."
         }
     }
 
