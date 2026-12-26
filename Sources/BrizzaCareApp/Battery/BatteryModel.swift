@@ -44,7 +44,7 @@ final class BatteryModel: ObservableObject {
     init() {
         settings = (try? SharedStore().loadSettings()) ?? .default
         launchesAtLogin = SMAppService.mainApp.status == .enabled
-        calibrationRemindersEnabled = UserDefaults.standard.object(forKey: DefaultsKey.calibrationReminders) as? Bool ?? true
+        calibrationRemindersEnabled = UserDefaults.standard.object(forKey: DefaultsKey.calibrationReminders) as? Bool ?? false
         alertMemory = Self.loadAlertMemory(from: UserDefaults.standard)
         status = try? store.loadStatus()
         serviceState = computeServiceState(now: Date())
@@ -90,6 +90,8 @@ final class BatteryModel: ObservableObject {
     /// Vem da memória do app: o status do serviço só guarda a calibração mais recente,
     /// e a data sumia ao começar (ou cancelar) outra.
     var lastCalibrationFinishedAt: Date? { alertMemory.lastCalibrationFinishedAt }
+    /// Última calibração concluída, com a capacidade de antes e depois.
+    var lastCalibration: CalibrationProgress? { alertMemory.lastFinishedCalibration }
 
     func refresh() {
         let now = Date()

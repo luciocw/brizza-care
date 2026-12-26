@@ -126,6 +126,22 @@ enum StatusPresenter {
         return "Última calibração: " + date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
     }
 
+    static func calibrationResultText(_ calibration: CalibrationProgress?) -> String? {
+        guard let before = calibration?.healthBefore, let after = calibration?.healthAfter else { return nil }
+        if before == after { return "Capacidade medida: \(after)%, igual a antes" }
+        return "Capacidade medida: \(before)% antes, \(after)% depois"
+    }
+
+    /// "cerca de 5 h", "cerca de 1 h 30 min" ou "cerca de 20 min". Arredonda para não ficar pulando.
+    static func durationText(_ interval: TimeInterval) -> String {
+        let step = interval >= 3600 ? 30 : 5
+        let minutes = max(step, Int((interval / 60 / Double(step)).rounded()) * step)
+        let hours = minutes / 60
+        let rest = minutes % 60
+        if hours == 0 { return "cerca de \(rest) min" }
+        return rest == 0 ? "cerca de \(hours) h" : "cerca de \(hours) h \(rest) min"
+    }
+
     // MARK: - Notificações
 
     static func notificationText(for alert: BatteryAlert) -> (title: String, body: String) {
@@ -149,7 +165,7 @@ enum StatusPresenter {
         case .calibrationFinished:
             return ("Calibração concluída", "O percentual da bateria está ajustado. O seu limite volta a valer.")
         case .calibrationReminder:
-            return ("Hora de calibrar a bateria", "Faz um mês desde a última calibração. Leva algumas horas e ajusta o percentual mostrado.")
+            return ("Hora de calibrar a bateria", "Já são pelo menos 3 meses sem calibrar. Leva algumas horas e ajusta o percentual mostrado.")
         }
     }
 

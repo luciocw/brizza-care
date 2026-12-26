@@ -138,14 +138,14 @@ final class AlertEvaluatorTests: XCTestCase {
         XCTAssertEqual(memory.lastCalibrationFinishedAt, start)
     }
 
-    func testMonthlyCalibrationReminder() {
+    func testQuarterlyCalibrationReminder() {
         var memory = AlertMemory()
         XCTAssertEqual(AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: start), [])
 
-        let month = start.addingTimeInterval(CalibrationRules.reminderInterval)
-        XCTAssertEqual(AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: month), [.calibrationReminder])
+        let due = start.addingTimeInterval(CalibrationRules.reminderInterval)
+        XCTAssertEqual(AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: due), [.calibrationReminder])
         XCTAssertEqual(
-            AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: month.addingTimeInterval(3600)),
+            AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: due.addingTimeInterval(3600)),
             []
         )
     }
@@ -161,6 +161,7 @@ final class AlertEvaluatorTests: XCTestCase {
         XCTAssertEqual(memory.lastCalibrationFinishedAt, start)
         _ = AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: start)
         XCTAssertEqual(memory.lastCalibrationFinishedAt, start)
+        XCTAssertEqual(memory.lastFinishedCalibration, done)
 
         let month = start.addingTimeInterval(CalibrationRules.reminderInterval)
         XCTAssertEqual(AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: month), [.calibrationReminder])

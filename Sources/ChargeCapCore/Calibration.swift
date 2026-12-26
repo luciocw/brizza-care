@@ -37,12 +37,24 @@ public struct CalibrationProgress: Codable, Equatable, Sendable {
     public var phase: CalibrationPhase
     public var holdStartedAt: Date?
     public var finishedAt: Date?
+    /// Capacidade medida (% da original) no começo e no fim. Nil em calibrações de versões antigas.
+    public var healthBefore: Int?
+    public var healthAfter: Int?
 
-    public init(requestID: UUID, phase: CalibrationPhase, holdStartedAt: Date? = nil, finishedAt: Date? = nil) {
+    public init(
+        requestID: UUID,
+        phase: CalibrationPhase,
+        holdStartedAt: Date? = nil,
+        finishedAt: Date? = nil,
+        healthBefore: Int? = nil,
+        healthAfter: Int? = nil
+    ) {
         self.requestID = requestID
         self.phase = phase
         self.holdStartedAt = holdStartedAt
         self.finishedAt = finishedAt
+        self.healthBefore = healthBefore
+        self.healthAfter = healthAfter
     }
 }
 
@@ -62,6 +74,6 @@ public enum CalibrationRules {
     public static let holdDuration: TimeInterval = 60 * 60
     /// Depois disso, uma calibração parada é abandonada.
     public static let maximumDuration: TimeInterval = 3 * 24 * 60 * 60
-    /// Intervalo sugerido entre calibrações.
-    public static let reminderInterval: TimeInterval = 30 * 24 * 60 * 60
+    /// Intervalo do lembrete opcional.
+    public static let reminderInterval: TimeInterval = 90 * 24 * 60 * 60
 }

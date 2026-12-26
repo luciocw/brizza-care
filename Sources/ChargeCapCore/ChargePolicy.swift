@@ -151,7 +151,7 @@ public enum ChargePolicy {
         if let existing = input.calibration, existing.requestID == request.id {
             progress = existing
         } else {
-            progress = CalibrationProgress(requestID: request.id, phase: .draining)
+            progress = CalibrationProgress(requestID: request.id, phase: .draining, healthBefore: battery.healthPercent)
         }
 
         if progress.phase.isFinal {
@@ -185,6 +185,7 @@ public enum ChargePolicy {
            input.now.timeIntervalSince(start) >= CalibrationRules.holdDuration {
             progress.phase = .finished
             progress.finishedAt = input.now
+            progress.healthAfter = battery.healthPercent
             return CalibrationStep(progress: progress, decision: nil)
         }
 

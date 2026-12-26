@@ -241,6 +241,31 @@ final class ChargePolicyTests: XCTestCase {
         XCTAssertEqual(finished.mode, .holdingAtLimit)
     }
 
+    func testCalibrationRecordsHealthBeforeAndAfter() {
+        let request = calibrationRequest()
+        var measured = battery(70)
+        measured.designCapacityMilliampHours = 5000
+        measured.maxCapacityMilliampHours = 4400
+        let started = decide(settings(calibration: request), measured, previous: 80)
+        XCTAssertEqual(started.calibration?.healthBefore, 88)
+        XCTAssertNil(started.calibration?.healthAfter)
+
+        var holding = started.calibration
+        holding?.phase = .holding
+        holding?.holdStartedAt = now
+        measured.maxCapacityMilliampHours = 4500
+        let finished = decide(
+            settings(calibration: request),
+            measured,
+            previous: 100,
+            calibration: holding,
+            at: now.addingTimeInterval(CalibrationRules.holdDuration)
+        )
+        XCTAssertEqual(finished.calibration?.phase, .finished)
+        XCTAssertEqual(finished.calibration?.healthBefore, 88)
+        XCTAssertEqual(finished.calibration?.healthAfter, 90)
+    }
+
     func testUnpluggingWhileHoldingRestartsTheHour() {
         let request = calibrationRequest()
         let holding = CalibrationProgress(requestID: request.id, phase: .holding, holdStartedAt: now)
