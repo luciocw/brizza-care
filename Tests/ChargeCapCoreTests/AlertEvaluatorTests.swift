@@ -150,6 +150,22 @@ final class AlertEvaluatorTests: XCTestCase {
         )
     }
 
+    func testLastCalibrationDateSurvivesCancelledRunAndReminderReturns() {
+        var memory = AlertMemory()
+        let done = CalibrationProgress(requestID: UUID(), phase: .finished, finishedAt: start)
+        _ = AlertEvaluator.evaluate(observation(calibration: done, reminders: true), memory: &memory, now: start)
+
+        // Começa outra e cancela no meio (o serviço passa a publicar sem calibração).
+        let next = CalibrationProgress(requestID: UUID(), phase: .draining)
+        _ = AlertEvaluator.evaluate(observation(calibration: next, reminders: true), memory: &memory, now: start)
+        XCTAssertEqual(memory.lastCalibrationFinishedAt, start)
+        _ = AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: start)
+        XCTAssertEqual(memory.lastCalibrationFinishedAt, start)
+
+        let month = start.addingTimeInterval(CalibrationRules.reminderInterval)
+        XCTAssertEqual(AlertEvaluator.evaluate(observation(reminders: true), memory: &memory, now: month), [.calibrationReminder])
+    }
+
     func testReminderDisabled() {
         var memory = AlertMemory()
         _ = AlertEvaluator.evaluate(observation(), memory: &memory, now: start)

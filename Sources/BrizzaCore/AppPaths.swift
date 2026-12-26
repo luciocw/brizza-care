@@ -16,7 +16,8 @@ public enum AppIdentity {
     /// Itens de inicialização do sistema desativados pelo app.
     public static let disabledSystemLaunchItems = sharedDirectory.appendingPathComponent("Desativados", isDirectory: true)
     /// Versão do protocolo entre app e serviço. Mudou? O app pede para atualizar o serviço.
-    public static let helperProtocolVersion = 1
+    /// Suba também quando só o comportamento do serviço mudar, para a correção chegar a quem já instalou.
+    public static let helperProtocolVersion = 2
 
     /// Instalações antigas, migradas automaticamente pelo instalador do serviço.
     public enum Legacy {

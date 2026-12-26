@@ -72,17 +72,23 @@ public enum ChargePolicy {
         let settings = input.settings.sanitized
         let battery = input.battery
 
+        var calibration = input.calibration
+        // Pedido cancelado no meio: esquece o andamento. Sem isto, o app achava que ainda
+        // havia uma calibração em curso e o lembrete nunca mais aparecia.
+        if settings.calibrationRequest == nil, calibration?.phase.isFinal == false {
+            calibration = nil
+        }
+
         guard settings.isEnabled else {
             return PolicyDecision(
                 smcChargeLimit: factoryChargeLimit,
                 mode: .disabled,
                 completedTopUpID: input.completedTopUpID,
-                calibration: input.calibration
+                calibration: calibration
             )
         }
 
         // 1. Calibração
-        var calibration = input.calibration
         if let request = settings.calibrationRequest {
             let step = calibrationStep(request: request, input: input)
             calibration = step.progress
@@ -158,11 +164,19 @@ public enum ChargePolicy {
             return CalibrationStep(progress: progress, decision: nil)
         }
 
+        // A hora em 100% só vale na tomada. Tirou o cabo: volta a carregar e a hora recomeça.
+        if progress.phase == .holding, !battery.isPluggedIn {
+            progress.phase = .charging
+            progress.holdStartedAt = nil
+        }
+
         // Fases podem avançar mais de uma vez no mesmo ciclo.
         if progress.phase == .draining, battery.percent <= CalibrationRules.lowPoint {
             progress.phase = .charging
         }
-        if progress.phase == .charging, reachedFull(battery, previousLimit: input.previousSMCChargeLimit) {
+        if progress.phase == .charging,
+           battery.isPluggedIn,
+           reachedFull(battery, previousLimit: input.previousSMCChargeLimit) {
             progress.phase = .holding
             progress.holdStartedAt = input.now
         }
@@ -204,7 +218,7 @@ public enum ChargePolicy {
         case .holding:
             decision = PolicyDecision(
                 smcChargeLimit: factoryChargeLimit,
-                mode: battery.isPluggedIn ? .calibrationHolding : .calibrationNeedsPower,
+                mode: .calibrationHolding,
                 completedTopUpID: nil,
                 calibration: progress
             )

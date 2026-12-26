@@ -58,7 +58,7 @@ public enum CalibrationRules {
     public static let lowPoint = 15
     /// Teto usado durante a descida, para a bateria não recarregar se o cabo voltar.
     public static let drainCeiling = 20
-    /// Quanto tempo manter em 100% na tomada.
+    /// Quanto tempo seguido manter em 100% na tomada.
     public static let holdDuration: TimeInterval = 60 * 60
     /// Depois disso, uma calibração parada é abandonada.
     public static let maximumDuration: TimeInterval = 3 * 24 * 60 * 60

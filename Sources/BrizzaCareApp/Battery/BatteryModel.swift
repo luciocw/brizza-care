@@ -87,10 +87,9 @@ final class BatteryModel: ObservableObject {
         return progress.phase
     }
 
-    var lastCalibrationFinishedAt: Date? {
-        guard let progress = status?.calibration, progress.phase == .finished else { return nil }
-        return progress.finishedAt
-    }
+    /// Vem da memória do app: o status do serviço só guarda a calibração mais recente,
+    /// e a data sumia ao começar (ou cancelar) outra.
+    var lastCalibrationFinishedAt: Date? { alertMemory.lastCalibrationFinishedAt }
 
     func refresh() {
         let now = Date()
