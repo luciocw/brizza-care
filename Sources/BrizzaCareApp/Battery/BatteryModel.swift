@@ -189,6 +189,10 @@ final class BatteryModel: ObservableObject {
         update { $0.rechargeBelow = value }
     }
 
+    func setPausesWhenHot(_ isEnabled: Bool) {
+        update { $0.pausesWhenHot = isEnabled }
+    }
+
     func requestTopUp() {
         let now = Date()
         update {

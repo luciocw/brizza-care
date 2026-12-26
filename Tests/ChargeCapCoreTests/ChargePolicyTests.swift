@@ -353,6 +353,7 @@ final class ChargePolicyTests: XCTestCase {
         XCTAssertEqual(decoded.isEnabled, ChargeSettings.default.isEnabled)
         XCTAssertNil(decoded.topUpRequestID)
         XCTAssertNil(decoded.calibrationRequest)
+        XCTAssertTrue(decoded.pausesWhenHot)
     }
 
     func testHealthPercentAndLabel() {

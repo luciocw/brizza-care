@@ -135,6 +135,8 @@ private struct CalibrationProgressView: View {
         switch model.status?.mode {
         case .calibrationWaitingForUnplug:
             notes.append("Tire o cabo para a bateria descer.")
+        case .pausedForHeat:
+            notes.append("Esperando a bateria esfriar para continuar.")
         case .calibrationNeedsPower:
             notes.append("Ligue na tomada para continuar.")
         default:
