@@ -193,6 +193,10 @@ final class BatteryModel: ObservableObject {
         update { $0.pausesWhenHot = isEnabled }
     }
 
+    func setReadySchedule(_ schedule: ReadySchedule) {
+        update { $0.readySchedule = schedule }
+    }
+
     func requestTopUp() {
         let now = Date()
         update {

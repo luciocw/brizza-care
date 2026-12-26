@@ -42,7 +42,7 @@ public enum CalibrationEstimate {
         return min(max(measured, drainPerHourRange.lowerBound), drainPerHourRange.upperBound)
     }
 
-    private static func chargeTime(from percent: Double) -> TimeInterval {
+    static func chargeTime(from percent: Double) -> TimeInterval {
         let fast = max(0, slowChargeStart - percent) / fastChargePerHour
         let slow = max(0, 100 - max(percent, slowChargeStart)) / slowChargePerHour
         return (fast + slow) * 3600

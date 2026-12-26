@@ -15,6 +15,17 @@ enum StatusPresenter {
 
     // MARK: - Status
 
+    /// Dias da semana no padrão do `Calendar` (1 = domingo), começando na segunda.
+    static let weekdays: [(number: Int, short: String, name: String)] = [
+        (2, "Seg", "Segunda"),
+        (3, "Ter", "Terça"),
+        (4, "Qua", "Quarta"),
+        (5, "Qui", "Quinta"),
+        (6, "Sex", "Sexta"),
+        (7, "Sáb", "Sábado"),
+        (1, "Dom", "Domingo"),
+    ]
+
     static func title(mode: ChargeMode?, settings: ChargeSettings) -> String {
         let limit = settings.sanitized.chargeLimit
         switch mode {
@@ -26,6 +37,7 @@ enum StatusPresenter {
         case .resting: return "Em repouso"
         case .pausedForHeat: return "Pausado: bateria quente"
         case .toppingUp: return "Carregando até 100%"
+        case .chargingForSchedule: return "Carga para as \(scheduleText(settings.readySchedule))"
         case .calibrationWaitingForUnplug: return "Tire o cabo"
         case .calibrationDraining: return "Calibrando: descendo"
         case .calibrationCharging: return "Calibrando: carregando"
@@ -44,6 +56,8 @@ enum StatusPresenter {
                 return "Carga completa uma vez, depois volta a \(sanitized.chargeLimit)%"
             }
             return "Volta a \(sanitized.chargeLimit)% ao encher ou \(deadlineText(expiresAt, now: now))"
+        case .chargingForSchedule:
+            return "Completa até 100% e depois volta a \(sanitized.chargeLimit)%"
         case .pausedForHeat:
             return "Volta a carregar abaixo de \(Int(HeatPausePolicy.resumeBelow)) °C"
         case .holdingAtLimit:
@@ -68,10 +82,15 @@ enum StatusPresenter {
         switch mode {
         case .holdingAtLimit, .resting: return .protected
         case .chargingToLimit, .calibrationCharging, .calibrationHolding, .calibrationDraining: return .charging
-        case .toppingUp: return .boosting
+        case .toppingUp, .chargingForSchedule: return .boosting
         case .pausedForHeat, .calibrationWaitingForUnplug, .calibrationNeedsPower: return .attention
         case .none, .disabled, .onBattery: return .neutral
         }
+    }
+
+    /// "8:00" ou "18:05".
+    static func scheduleText(_ schedule: ReadySchedule) -> String {
+        "\(schedule.hour):" + (schedule.minute < 10 ? "0" : "") + "\(schedule.minute)"
     }
 
     /// "hoje às 18:40" ou "amanhã às 18:40".
