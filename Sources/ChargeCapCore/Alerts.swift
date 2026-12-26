@@ -48,6 +48,8 @@ public struct AlertMemory: Codable, Equatable, Sendable {
     public var hasNotifiedProtectionStopped: Bool
     public var lastSeenCalibration: CalibrationProgress?
     public var lastCalibrationFinishedAt: Date?
+    /// A última calibração concluída, com o resultado de antes e depois.
+    public var lastFinishedCalibration: CalibrationProgress?
     public var lastCalibrationReminderAt: Date?
     /// Desde quando o app acompanha a bateria (base para o primeiro lembrete de calibração).
     public var trackingSince: Date?
@@ -139,11 +141,12 @@ public enum AlertEvaluator {
             }
             if calibration.phase == .finished, let finishedAt = calibration.finishedAt {
                 memory.lastCalibrationFinishedAt = max(memory.lastCalibrationFinishedAt ?? finishedAt, finishedAt)
+                memory.lastFinishedCalibration = calibration
             }
             memory.lastSeenCalibration = calibration
         }
 
-        // Lembrete mensal de calibração
+        // Lembrete de calibração (opcional)
         if observation.calibrationRemindersEnabled, observation.battery != nil {
             let isCalibrating = observation.calibration.map { !$0.phase.isFinal } ?? false
             let reference = [memory.lastCalibrationFinishedAt, memory.lastCalibrationReminderAt, memory.trackingSince]

@@ -77,8 +77,11 @@ private struct MainView: View {
 
             if !model.settings.isEnabled {
                 PausedNotice()
-            } else if let calibration = model.activeCalibration {
-                CalibrationCard(request: calibration)
+            } else if model.activeCalibration != nil {
+                Text("O limite de \(model.settings.chargeLimit)% volta a valer quando a calibração terminar.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 LimitPicker()
                 TopUpButton()
@@ -326,10 +329,6 @@ private struct MoreOptionsView: View {
 
             Divider()
 
-            CalibrationSection()
-
-            Divider()
-
             Toggle("Proteção ativa", isOn: Binding(
                 get: { model.settings.isEnabled },
                 set: { model.setProtectionEnabled($0) }
@@ -412,128 +411,5 @@ private struct OptimizedChargingTip: View {
                 .buttonStyle(.link)
                 .font(.caption)
         }
-    }
-}
-
-// MARK: - Calibração
-
-/// Substitui os controles de limite enquanto a calibração está em andamento.
-private struct CalibrationCard: View {
-    @EnvironmentObject private var model: BatteryModel
-    let request: CalibrationRequest
-
-    private var steps: [(phase: CalibrationPhase, title: String)] {
-        [
-            (.draining, "Descer até \(CalibrationRules.lowPoint)%"),
-            (.charging, "Carregar até 100%"),
-            (.holding, "Manter 1 hora na tomada"),
-        ]
-    }
-
-    var body: some View {
-        let current = model.calibrationPhase ?? .draining
-        let currentIndex = steps.firstIndex { $0.phase == current } ?? 0
-
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Calibração da bateria")
-                .font(.callout.weight(.semibold))
-
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                    HStack(spacing: 8) {
-                        Image(systemName: icon(for: index, current: currentIndex))
-                            .foregroundStyle(index <= currentIndex ? Color.accentColor : Color.secondary)
-                            .frame(width: 16)
-                        Text(step.title)
-                            .font(.callout.weight(index == currentIndex ? .medium : .regular))
-                            .foregroundStyle(index <= currentIndex ? Color.primary : Color.secondary)
-                    }
-                }
-            }
-
-            if let note = dischargeNote(current: current) {
-                Text(note)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Button("Cancelar calibração") { model.cancelCalibration() }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                .font(.caption)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func icon(for index: Int, current: Int) -> String {
-        if index < current { return "checkmark.circle.fill" }
-        if index == current { return "circle.inset.filled" }
-        return "circle"
-    }
-
-    private func dischargeNote(current: CalibrationPhase) -> String? {
-        guard current == .draining, request.triesForcedDischarge else { return nil }
-        switch model.status?.forcedDischargeSupport {
-        case .works:
-            return "Descendo sem tirar o cabo."
-        case .unsupported:
-            return "Este Mac não aceita descarregar com o cabo ligado. Tire o cabo para continuar."
-        case .unknown, .none:
-            return "Testando se este Mac descarrega com o cabo ligado. Se não der certo em 2 minutos, o app pede para tirar o cabo."
-        }
-    }
-}
-
-/// Entrada da calibração em "Mais opções".
-private struct CalibrationSection: View {
-    @EnvironmentObject private var model: BatteryModel
-    @State private var isExpanded = false
-    @State private var triesForcedDischarge = true
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Calibrar bateria")
-                Spacer()
-                if model.activeCalibration == nil {
-                    Button(isExpanded ? "Fechar" : "Começar…") { isExpanded.toggle() }
-                        .buttonStyle(.borderless)
-                } else {
-                    Text("Em andamento").foregroundStyle(.secondary)
-                }
-            }
-
-            Text(StatusPresenter.lastCalibrationText(model.lastCalibrationFinishedAt))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            if isExpanded && model.activeCalibration == nil {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Ajusta o percentual mostrado. A bateria desce até \(CalibrationRules.lowPoint)%, carrega até 100% e fica 1 hora na tomada. Leva algumas horas; use no máximo uma vez por mês.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Toggle("Tentar descer sem tirar o cabo (experimental)", isOn: $triesForcedDischarge)
-
-                    Button {
-                        model.startCalibration(triesForcedDischarge: triesForcedDischarge)
-                        isExpanded = false
-                    } label: {
-                        Text("Começar calibração").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            }
-
-            Toggle("Lembrete mensal", isOn: Binding(
-                get: { model.calibrationRemindersEnabled },
-                set: { model.setCalibrationReminders($0) }
-            ))
-        }
-        .disabled(!model.settings.isEnabled)
     }
 }

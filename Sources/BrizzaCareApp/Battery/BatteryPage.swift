@@ -38,12 +38,20 @@ struct BatteryPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.skyTint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
+            // Em andamento, a calibração vem antes dos controles; parada, vem depois.
+            if showsCalibration, model.activeCalibration != nil { CalibrationSection() }
             BatteryPanel()
                 .padding(22)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.surfaceBorder))
+            if showsCalibration, model.activeCalibration == nil { CalibrationSection() }
         }
+    }
+
+    /// Só com o serviço instalado e num Mac que aceita controlar a carga.
+    private var showsCalibration: Bool {
+        model.serviceState != .notInstalled && model.status?.controlKind != .unsupported
     }
 
     private var hero: some View {

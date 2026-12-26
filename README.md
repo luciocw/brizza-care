@@ -114,7 +114,8 @@ Depois disso:
 - **90%**: equilíbrio entre autonomia e vida útil.
 - **100%**: carga completa, sem proteção.
 - **Carregar até 100% uma vez**: carrega até o fim e depois volta ao limite. O pedido vale por 24 horas.
-- **Modo repouso** e **calibração guiada** ficam em **Mais opções**. Na última etapa da calibração, a bateria fica 1 hora seguida em 100% na tomada; se o cabo sair, a hora recomeça.
+- **Modo repouso** fica em **Mais opções**.
+- **Calibrar bateria** tem um cartão próprio, com as etapas, o tempo estimado e a capacidade medida antes e depois. Acerta o percentual mostrado, não recupera a bateria; faça só quando ele parecer errado. O lembrete a cada 3 meses é opcional e vem desligado. Na última etapa, a bateria fica 1 hora seguida em 100% na tomada; se o cabo sair, a hora recomeça.
 
 Recomendado: desligue o **Carregamento otimizado** do macOS (Ajustes do Sistema › Bateria › Saúde da Bateria), que pode atrapalhar o limite. A tela Bateria tem um atalho.
 
