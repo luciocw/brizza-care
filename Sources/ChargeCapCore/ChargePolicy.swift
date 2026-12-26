@@ -11,6 +11,7 @@ public struct PolicyInput: Equatable, Sendable {
     /// Teto que valeria sem a pausa por calor. Nil quando a carga não está pausada por calor.
     public var heatPausedCeiling: Int?
     public var now: Date
+    public var calendar: Calendar
 
     public init(
         settings: ChargeSettings,
@@ -20,7 +21,8 @@ public struct PolicyInput: Equatable, Sendable {
         calibration: CalibrationProgress? = nil,
         forcedDischargeSupport: ForcedDischargeSupport = .unknown,
         heatPausedCeiling: Int? = nil,
-        now: Date
+        now: Date,
+        calendar: Calendar = .autoupdatingCurrent
     ) {
         self.settings = settings
         self.battery = battery
@@ -30,6 +32,7 @@ public struct PolicyInput: Equatable, Sendable {
         self.forcedDischargeSupport = forcedDischargeSupport
         self.heatPausedCeiling = heatPausedCeiling
         self.now = now
+        self.calendar = calendar
     }
 }
 
@@ -68,7 +71,7 @@ public struct PolicyDecision: Equatable, Sendable {
 /// Decide o que gravar na SMC. Função pura: mesmas entradas, mesma saída.
 /// Toda a regra de negócio fica aqui; o serviço só executa.
 ///
-/// Ordem de prioridade: proteção pausada > calibração > carga única > limite normal.
+/// Ordem de prioridade: proteção pausada > calibração > carga única > horário marcado > limite normal.
 /// A pausa por calor vale por cima de qualquer uma que esteja carregando.
 ///
 /// No MacBook Intel, a SMC para de carregar ao atingir o teto (BCLM) e o Mac passa a
@@ -92,7 +95,7 @@ public enum ChargePolicy {
     /// Só há o que pausar quando a bateria está recebendo carga.
     private static func isCharging(_ mode: ChargeMode) -> Bool {
         switch mode {
-        case .chargingToLimit, .toppingUp, .calibrationCharging: return true
+        case .chargingToLimit, .toppingUp, .chargingForSchedule, .calibrationCharging: return true
         default: return false
         }
     }
@@ -147,8 +150,25 @@ public enum ChargePolicy {
             }
         }
 
-        // 3. Limite normal (com modo repouso opcional)
+        // 3. Horário marcado
         let limit = settings.chargeLimit
+        if limit < factoryChargeLimit,
+           settings.readySchedule.shouldCharge(
+               percent: battery.percent,
+               limit: limit,
+               now: input.now,
+               calendar: input.calendar
+           ) {
+            return PolicyDecision(
+                smcChargeLimit: factoryChargeLimit,
+                mode: battery.isPluggedIn ? .chargingForSchedule : .onBattery,
+                completedTopUpID: completed,
+                topUpOutcome: outcome,
+                calibration: calibration
+            )
+        }
+
+        // 4. Limite normal (com modo repouso opcional)
         let target = restAwareTarget(settings: settings, battery: battery, previous: input.heatPausedCeiling ?? input.previousSMCChargeLimit)
 
         return PolicyDecision(

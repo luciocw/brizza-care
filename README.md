@@ -114,6 +114,7 @@ Depois disso:
 - **90%**: equilíbrio entre autonomia e vida útil.
 - **100%**: carga completa, sem proteção.
 - **Carregar até 100% uma vez**: carrega até o fim e depois volta ao limite. O pedido vale por 24 horas.
+- **Pronto em horário marcado**: completa até 100% a tempo do horário, nos dias escolhidos, e volta ao limite 1 hora depois. O Mac precisa estar na tomada e acordado. Fica em **Mais opções**.
 - **Pausa por calor**: a carga para em 40 °C e volta abaixo de 37 °C. Vem ligada; dá para desligar em **Mais opções**. Com menos de 20% de carga, ou com o Mac dormindo, a pausa não vale.
 - **Modo repouso** fica em **Mais opções**.
 - **Capacidade ao longo do tempo**: o app anota capacidade e ciclos uma vez por dia, com ele aberto, e mostra num gráfico. Os dados ficam só no seu Mac.

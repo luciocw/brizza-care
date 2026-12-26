@@ -329,6 +329,8 @@ private struct MoreOptionsView: View {
 
             heatPause
 
+            ReadyScheduleControls()
+
             Divider()
 
             Toggle("Proteção ativa", isOn: Binding(

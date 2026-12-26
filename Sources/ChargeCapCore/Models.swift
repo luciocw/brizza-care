@@ -25,6 +25,8 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
     public var calibrationRequest: CalibrationRequest?
     /// Parar de carregar enquanto a bateria estiver quente.
     public var pausesWhenHot: Bool
+    /// Completar a carga a tempo de um horário.
+    public var readySchedule: ReadySchedule
 
     public init(
         isEnabled: Bool,
@@ -34,7 +36,8 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         topUpRequestID: UUID?,
         topUpExpiresAt: Date? = nil,
         calibrationRequest: CalibrationRequest? = nil,
-        pausesWhenHot: Bool = true
+        pausesWhenHot: Bool = true,
+        readySchedule: ReadySchedule = .default
     ) {
         self.isEnabled = isEnabled
         self.chargeLimit = chargeLimit
@@ -44,6 +47,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         self.topUpExpiresAt = topUpExpiresAt
         self.calibrationRequest = calibrationRequest
         self.pausesWhenHot = pausesWhenHot
+        self.readySchedule = readySchedule
     }
 
     public static let `default` = ChargeSettings(
@@ -60,6 +64,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         copy.chargeLimit = Self.clamp(chargeLimit, to: Self.limitRange)
         let highestRecharge = copy.chargeLimit - Self.minimumRestGap
         copy.rechargeBelow = Self.clamp(rechargeBelow, to: Self.lowestRecharge...highestRecharge)
+        copy.readySchedule = readySchedule.sanitized
         return copy
     }
 
@@ -76,7 +81,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case isEnabled, chargeLimit, isRestModeEnabled, rechargeBelow
-        case topUpRequestID, topUpExpiresAt, calibrationRequest, pausesWhenHot
+        case topUpRequestID, topUpExpiresAt, calibrationRequest, pausesWhenHot, readySchedule
     }
 
     // Tolerante a campos ausentes, para não quebrar com arquivos de versões antigas.
@@ -92,6 +97,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         topUpExpiresAt = try container.decodeIfPresent(Date.self, forKey: .topUpExpiresAt)
         calibrationRequest = try container.decodeIfPresent(CalibrationRequest.self, forKey: .calibrationRequest)
         pausesWhenHot = try container.decodeIfPresent(Bool.self, forKey: .pausesWhenHot) ?? fallback.pausesWhenHot
+        readySchedule = try container.decodeIfPresent(ReadySchedule.self, forKey: .readySchedule) ?? fallback.readySchedule
     }
 }
 
@@ -189,6 +195,8 @@ public enum ChargeMode: String, Codable, Equatable, Sendable {
     case pausedForHeat
     /// Carga única até 100%.
     case toppingUp
+    /// Completando até 100% para o horário marcado.
+    case chargingForSchedule
     /// Calibração: precisa tirar o cabo para a bateria descer.
     case calibrationWaitingForUnplug
     /// Calibração: descendo até o ponto mínimo.

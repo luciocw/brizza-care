@@ -14,6 +14,7 @@ Marque cada item com ✅ (funcionou), ❌ (não funcionou) ou — (não se aplic
 | **Bateria** | | |
 | Limite de 80% segura a carga | | — |
 | "Carregar até 100%" enche e volta ao limite | | — |
+| Pronto em horário marcado: com o Mac acordado, chega a 100% no horário e o limite volta 1 hora depois | | — |
 | Pausa por calor: com 40 °C ou mais a carga para, e volta abaixo de 37 °C | | — |
 | Pausa por calor: colocar o Mac para dormir durante a pausa devolve o teto (ver o log do serviço) | | — |
 | Capacidade ao longo do tempo: o gráfico aparece no segundo dia e continua lá ao reabrir o app | | — |
