@@ -327,6 +327,8 @@ private struct MoreOptionsView: View {
 
             restMode
 
+            heatPause
+
             Divider()
 
             Toggle("Proteção ativa", isOn: Binding(
@@ -364,6 +366,20 @@ private struct MoreOptionsView: View {
                 in: Double(ChargeSettings.limitRange.lowerBound)...Double(ChargeSettings.limitRange.upperBound),
                 step: 5
             )
+        }
+        .disabled(!model.settings.isEnabled)
+    }
+
+    private var heatPause: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle("Pausar a carga se a bateria esquentar", isOn: Binding(
+                get: { model.settings.pausesWhenHot },
+                set: { model.setPausesWhenHot($0) }
+            ))
+            Text("Para em \(Int(HeatPausePolicy.pauseAt)) °C e volta abaixo de \(Int(HeatPausePolicy.resumeBelow)) °C. Com menos de \(HeatPausePolicy.minimumPercent)% de carga, carrega mesmo quente.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .disabled(!model.settings.isEnabled)
     }

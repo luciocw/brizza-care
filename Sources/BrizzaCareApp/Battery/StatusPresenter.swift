@@ -24,6 +24,7 @@ enum StatusPresenter {
         case .chargingToLimit: return "Carregando até \(limit)%"
         case .holdingAtLimit: return "Pausado em \(limit)%"
         case .resting: return "Em repouso"
+        case .pausedForHeat: return "Pausado: bateria quente"
         case .toppingUp: return "Carregando até 100%"
         case .calibrationWaitingForUnplug: return "Tire o cabo"
         case .calibrationDraining: return "Calibrando: descendo"
@@ -43,6 +44,8 @@ enum StatusPresenter {
                 return "Carga completa uma vez, depois volta a \(sanitized.chargeLimit)%"
             }
             return "Volta a \(sanitized.chargeLimit)% ao encher ou \(deadlineText(expiresAt, now: now))"
+        case .pausedForHeat:
+            return "Volta a carregar abaixo de \(Int(HeatPausePolicy.resumeBelow)) °C"
         case .holdingAtLimit:
             return "Usando a tomada sem gastar a bateria"
         case .calibrationWaitingForUnplug:
@@ -66,7 +69,7 @@ enum StatusPresenter {
         case .holdingAtLimit, .resting: return .protected
         case .chargingToLimit, .calibrationCharging, .calibrationHolding, .calibrationDraining: return .charging
         case .toppingUp: return .boosting
-        case .calibrationWaitingForUnplug, .calibrationNeedsPower: return .attention
+        case .pausedForHeat, .calibrationWaitingForUnplug, .calibrationNeedsPower: return .attention
         case .none, .disabled, .onBattery: return .neutral
         }
     }

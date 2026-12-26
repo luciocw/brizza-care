@@ -8,6 +8,8 @@ public struct PolicyInput: Equatable, Sendable {
     public var completedTopUpID: UUID?
     public var calibration: CalibrationProgress?
     public var forcedDischargeSupport: ForcedDischargeSupport
+    /// Teto que valeria sem a pausa por calor. Nil quando a carga não está pausada por calor.
+    public var heatPausedCeiling: Int?
     public var now: Date
 
     public init(
@@ -17,6 +19,7 @@ public struct PolicyInput: Equatable, Sendable {
         completedTopUpID: UUID?,
         calibration: CalibrationProgress? = nil,
         forcedDischargeSupport: ForcedDischargeSupport = .unknown,
+        heatPausedCeiling: Int? = nil,
         now: Date
     ) {
         self.settings = settings
@@ -25,6 +28,7 @@ public struct PolicyInput: Equatable, Sendable {
         self.completedTopUpID = completedTopUpID
         self.calibration = calibration
         self.forcedDischargeSupport = forcedDischargeSupport
+        self.heatPausedCeiling = heatPausedCeiling
         self.now = now
     }
 }
@@ -39,6 +43,8 @@ public struct PolicyDecision: Equatable, Sendable {
     /// Preenchido só no ciclo em que a carga única termina.
     public var topUpOutcome: TopUpOutcome?
     public var calibration: CalibrationProgress?
+    /// Teto a devolver quando a bateria esfriar. Nil quando não há pausa por calor.
+    public var heatPausedCeiling: Int?
 
     public init(
         smcChargeLimit: Int,
@@ -46,7 +52,8 @@ public struct PolicyDecision: Equatable, Sendable {
         mode: ChargeMode,
         completedTopUpID: UUID?,
         topUpOutcome: TopUpOutcome? = nil,
-        calibration: CalibrationProgress? = nil
+        calibration: CalibrationProgress? = nil,
+        heatPausedCeiling: Int? = nil
     ) {
         self.smcChargeLimit = smcChargeLimit
         self.forceDischarge = forceDischarge
@@ -54,6 +61,7 @@ public struct PolicyDecision: Equatable, Sendable {
         self.completedTopUpID = completedTopUpID
         self.topUpOutcome = topUpOutcome
         self.calibration = calibration
+        self.heatPausedCeiling = heatPausedCeiling
     }
 }
 
@@ -61,6 +69,7 @@ public struct PolicyDecision: Equatable, Sendable {
 /// Toda a regra de negócio fica aqui; o serviço só executa.
 ///
 /// Ordem de prioridade: proteção pausada > calibração > carga única > limite normal.
+/// A pausa por calor vale por cima de qualquer uma que esteja carregando.
 ///
 /// No MacBook Intel, a SMC para de carregar ao atingir o teto (BCLM) e o Mac passa a
 /// usar a fonte direto. O modo repouso baixa o teto temporariamente para o ponto de
@@ -69,6 +78,26 @@ public enum ChargePolicy {
     public static let factoryChargeLimit = 100
 
     public static func decide(_ input: PolicyInput) -> PolicyDecision {
+        var decision = decideIgnoringHeat(input)
+        guard input.settings.pausesWhenHot, isCharging(decision.mode) else { return decision }
+        guard HeatPausePolicy.shouldPause(battery: input.battery, isPaused: input.heatPausedCeiling != nil) else {
+            return decision
+        }
+        decision.heatPausedCeiling = decision.smcChargeLimit
+        decision.smcChargeLimit = HeatPausePolicy.pausedCeiling
+        decision.mode = .pausedForHeat
+        return decision
+    }
+
+    /// Só há o que pausar quando a bateria está recebendo carga.
+    private static func isCharging(_ mode: ChargeMode) -> Bool {
+        switch mode {
+        case .chargingToLimit, .toppingUp, .calibrationCharging: return true
+        default: return false
+        }
+    }
+
+    private static func decideIgnoringHeat(_ input: PolicyInput) -> PolicyDecision {
         let settings = input.settings.sanitized
         let battery = input.battery
 
@@ -120,7 +149,7 @@ public enum ChargePolicy {
 
         // 3. Limite normal (com modo repouso opcional)
         let limit = settings.chargeLimit
-        let target = restAwareTarget(settings: settings, battery: battery, previous: input.previousSMCChargeLimit)
+        let target = restAwareTarget(settings: settings, battery: battery, previous: input.heatPausedCeiling ?? input.previousSMCChargeLimit)
 
         return PolicyDecision(
             smcChargeLimit: target,

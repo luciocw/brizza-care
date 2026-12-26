@@ -23,6 +23,8 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
     public var topUpExpiresAt: Date?
     /// Calibração guiada em andamento (ou a última pedida).
     public var calibrationRequest: CalibrationRequest?
+    /// Parar de carregar enquanto a bateria estiver quente.
+    public var pausesWhenHot: Bool
 
     public init(
         isEnabled: Bool,
@@ -31,7 +33,8 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         rechargeBelow: Int,
         topUpRequestID: UUID?,
         topUpExpiresAt: Date? = nil,
-        calibrationRequest: CalibrationRequest? = nil
+        calibrationRequest: CalibrationRequest? = nil,
+        pausesWhenHot: Bool = true
     ) {
         self.isEnabled = isEnabled
         self.chargeLimit = chargeLimit
@@ -40,6 +43,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         self.topUpRequestID = topUpRequestID
         self.topUpExpiresAt = topUpExpiresAt
         self.calibrationRequest = calibrationRequest
+        self.pausesWhenHot = pausesWhenHot
     }
 
     public static let `default` = ChargeSettings(
@@ -72,7 +76,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case isEnabled, chargeLimit, isRestModeEnabled, rechargeBelow
-        case topUpRequestID, topUpExpiresAt, calibrationRequest
+        case topUpRequestID, topUpExpiresAt, calibrationRequest, pausesWhenHot
     }
 
     // Tolerante a campos ausentes, para não quebrar com arquivos de versões antigas.
@@ -87,6 +91,7 @@ public struct ChargeSettings: Codable, Equatable, Sendable {
         topUpRequestID = try container.decodeIfPresent(UUID.self, forKey: .topUpRequestID)
         topUpExpiresAt = try container.decodeIfPresent(Date.self, forKey: .topUpExpiresAt)
         calibrationRequest = try container.decodeIfPresent(CalibrationRequest.self, forKey: .calibrationRequest)
+        pausesWhenHot = try container.decodeIfPresent(Bool.self, forKey: .pausesWhenHot) ?? fallback.pausesWhenHot
     }
 }
 
@@ -180,6 +185,8 @@ public enum ChargeMode: String, Codable, Equatable, Sendable {
     case holdingAtLimit
     /// Modo repouso: abaixo do limite, mas esperando cair até o ponto de recarga.
     case resting
+    /// Bateria quente: a carga espera esfriar.
+    case pausedForHeat
     /// Carga única até 100%.
     case toppingUp
     /// Calibração: precisa tirar o cabo para a bateria descer.

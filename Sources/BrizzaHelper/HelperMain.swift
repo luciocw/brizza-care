@@ -17,6 +17,7 @@ enum HelperMain {
     static let tickInterval: Duration = .seconds(5)
     /// Mantido vivo enquanto o processo roda.
     static var listener: HelperListener?
+    static var heatGuard: HeatPauseGuard?
 
     static func main() async {
         let arguments = CommandLine.arguments.dropFirst()
@@ -48,6 +49,9 @@ enum HelperMain {
         // Segurança: nunca começa com o carregador ignorado (ex.: depois de uma queda).
         let initialKind = ControlLoop.detectKind(smc: smc)
         ControlLoop.releaseAllOverrides(smc: smc, kind: initialKind)
+        let heatGuard = HeatPauseGuard(smc: smc, kind: initialKind)
+        heatGuard.startWatchingSleep()
+        Self.heatGuard = heatGuard
         installTerminationHandlers()
 
         var loop = ControlLoop(smc: smc, store: SharedStore(), kind: initialKind)
@@ -56,7 +60,10 @@ enum HelperMain {
         var lastPurge = Date()
         while true {
             let now = Date()
-            loop.tick(now: now)
+            heatGuard.runTick { canPause in
+                loop.tick(now: now, canPauseForHeat: canPause)
+                return loop.heatPausedCeiling
+            }
             if now.timeIntervalSince(lastPurge) > 6 * 3600 {
                 Quarantine.purgeExpired(now: now)
                 lastPurge = now
@@ -79,6 +86,7 @@ enum HelperMain {
             signal(signalNumber, SIG_IGN)
             let source = DispatchSource.makeSignalSource(signal: signalNumber, queue: queue)
             source.setEventHandler {
+                heatGuard?.suspend()
                 if let smc = try? SMCClient() {
                     ControlLoop.releaseAllOverrides(smc: smc, kind: ControlLoop.detectKind(smc: smc))
                 }
@@ -142,6 +150,8 @@ struct ControlLoop {
     private var forcedDischargeSince: Date?
     /// Apple Silicon: carga bloqueada agora?
     private var isChargeInhibited = false
+    /// Teto a devolver quando a bateria esfriar. Nil sem pausa por calor.
+    private(set) var heatPausedCeiling: Int?
 
     init(smc: SMCClient, store: SharedStore, kind: ChargeControlKind) {
         self.smc = smc
@@ -178,10 +188,10 @@ struct ControlLoop {
         }
     }
 
-    mutating func tick(now: Date) {
+    mutating func tick(now: Date, canPauseForHeat: Bool) {
         var lastError: String?
 
-        let settings: ChargeSettings
+        var settings: ChargeSettings
         do {
             settings = try store.loadSettings() ?? .default
         } catch {
@@ -189,6 +199,8 @@ struct ControlLoop {
             lastError = "As configurações estavam corrompidas. Usando 80% até você escolher de novo."
             logMessage("settings.json ilegível: \(error)")
         }
+
+        if !canPauseForHeat { settings.pausesWhenHot = false }
 
         let battery: BatterySnapshot
         do {
@@ -227,8 +239,13 @@ struct ControlLoop {
             completedTopUpID: completedTopUpID,
             calibration: calibration,
             forcedDischargeSupport: forcedDischargeSupport,
+            heatPausedCeiling: heatPausedCeiling,
             now: now
         ))
+        if (decision.heatPausedCeiling == nil) != (heatPausedCeiling == nil) {
+            logMessage(decision.heatPausedCeiling == nil ? "Fim da pausa por calor" : "Carga pausada: bateria quente")
+        }
+        heatPausedCeiling = decision.heatPausedCeiling
         completedTopUpID = decision.completedTopUpID
         if let outcome = decision.topUpOutcome {
             topUpOutcome = outcome
