@@ -25,6 +25,7 @@ Marque cada item com ✅ (funcionou), ❌ (não funcionou) ou — (não se aplic
 | **Monitor** | | |
 | CPU e memória parecidas com o Monitor de Atividade | | |
 | Disco livre igual ao do Finder (Obter Informações) | | |
+| Apps que mais gastam: ordem e números parecidos com os do Monitor de Atividade | | |
 | Temperatura aparece (ou some sem erro, se o Mac não informar) | | |
 | **Limpeza** | | |
 | O scan termina em menos de 1 minuto | | |

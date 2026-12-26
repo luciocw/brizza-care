@@ -16,7 +16,7 @@ Cuida do seu Mac: libera espaço, remove apps por completo, mostra como o Mac es
 | **Limpeza** | Arquivos temporários de apps, registros antigos, sobras do Xcode, cache do npm, anexos do Mail, downloads antigos e Lixeira. Também acha **arquivos grandes** e **arquivos repetidos**. |
 | **Mapa do disco** | Mostra, pasta por pasta, o que ocupa espaço na sua pasta pessoal. |
 | **Desinstalador** | Remove o app e as sobras dele (preferências, caches, dados). Você escolhe: **Mover para a Lixeira** (dá para desfazer) ou **Apagar de vez** (libera o espaço na hora). Acha sobras de apps que você já apagou. |
-| **Monitor** | Processador, memória, disco, rede, temperatura e ventoinha, ao vivo. |
+| **Monitor** | Processador, memória, disco, rede, temperatura e ventoinha, ao vivo. Mostra também os 5 apps que mais usam processador e memória. |
 | **Inicialização** | Liga e desliga o que abre sozinho com o Mac. Desligar não apaga nada. |
 | **Manutenção** | Consertos com um toque: renovar a conexão com sites (DNS), refazer a busca do Spotlight, liberar cópias locais do Time Machine, liberar memória, consertar o menu "Abrir com", renovar miniaturas e verificar o disco. |
 | **Segurança** | Confere FileVault, firewall, Gatekeeper, proteção do sistema (SIP), antivírus do macOS (XProtect) e o último backup do Time Machine. |
